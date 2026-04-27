@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Income Tax Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme Variables */
+            --bg-color: #f8f9fa;
+            --surface-color: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme Variables */
+            --bg-color: #111827;
+            --surface-color: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --primary-color: #3b82f6;
+            --primary-hover: #60a5fa;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Responsive Grid for Inputs */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s, outline 0.2s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: 2px solid var(--primary-color);
+            border-color: transparent;
+        }
+
+        /* Sticky Summary */
+        .sticky-summary {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .text-2xl { font-size: 1.5rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .font-bold { font-weight: 700; }
+        .text-success { color: var(--success-color); }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Column: Inputs -->
+        <div class="input-section">
+            <header>
+                <h1>Tax Calculator</h1>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark Mode">🌙</button>
+            </header>
+
+            <div class="card">
+                <h2 style="margin-bottom: 1rem;">Salary Details</h2>
+                <div class="input-group">
+                    <label for="ctc">Total CTC (Annual) ₹</label>
+                    <input type="number" id="ctc" placeholder="e.g. 1500000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="basic">Basic Salary (Annual) ₹ <span style="font-weight:normal; font-size: 0.75rem;">(Leave blank for 50% of CTC)</span></label>
+                    <input type="number" id="basic" placeholder="Optional" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="hra">HRA Received (Annual) ₹ <span style="font-weight:normal; font-size: 0.75rem;">(Leave blank for 40% of Basic)</span></label>
+                    <input type="number" id="hra" placeholder="Optional" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="allowances">Other Allowances (Annual) ₹</label>
+                    <input type="number" id="allowances" placeholder="e.g. 100000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="bonus">Bonus (Annual) ₹</label>
+                    <input type="number" id="bonus" placeholder="Optional" min="0">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 1rem;">Deductions & Exemptions</h2>
+                <div class="input-group">
+                    <label for="sec80c">80C Investments ₹ <span style="font-weight:normal; font-size: 0.75rem;">(Max 1.5L)</span></label>
+                    <input type="number" id="sec80c" placeholder="e.g. 150000" min="0" max="150000">
+                </div>
+                <div class="input-group">
+                    <label for="sec80d">80D Medical Insurance ₹</label>
+                    <input type="number" id="sec80d" placeholder="e.g. 25000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="rent">Rent Paid (Monthly) ₹</label>
+                    <input type="number" id="rent" placeholder="e.g. 20000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="cityType">City Type</label>
+                    <select id="cityType">
+                        <option value="metro">Metro (50% HRA Exemption)</option>
+                        <option value="non-metro">Non-Metro (40% HRA Exemption)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="profTax">Professional Tax (Monthly) ₹</label>
+                    <input type="number" id="profTax" placeholder="e.g. 200" min="0" value="0">
+                </div>
+            </div>
+
+            <!-- Salary Negotiation Mode -->
+            <div class="card" style="background: linear-gradient(135deg, var(--bg-color), var(--surface-color)); border: 1px solid var(--primary-color);">
+                <h2 style="margin-bottom: 1rem; display:flex; align-items:center; gap: 0.5rem;">
+                    <svg style="width: 1.5rem; height: 1.5rem; color: var(--primary-color);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    Salary Negotiation Mode
+                </h2>
+                <div class="input-group">
+                    <label for="ctcSlider">Adjust CTC to see impact</label>
+                    <input type="range" id="ctcSlider" min="300000" max="10000000" step="100000" value="1500000" style="width: 100%; cursor: pointer;">
+                    <div style="display:flex; justify-content:space-between; margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                        <span>₹3L</span>
+                        <span id="ctcSliderVal" style="font-weight: 600; color: var(--primary-color);">₹15,00,000</span>
+                        <span>₹1Cr+</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Outputs -->
+        <div class="output-section sticky-summary">
+            <div class="card" style="border-left: 4px solid var(--success-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Monthly In-Hand</h2>
+                    <div class="regime-badge" id="bestRegimeBadge" style="padding: 0.25rem 0.5rem; background: var(--success-color); color: white; border-radius: 4px; font-size: 0.875rem; font-weight: 600;">New Regime is Better</div>
+                </div>
+                <div class="text-3xl font-bold text-success" id="monthlyInHand" style="margin-top: 0.5rem;">₹ 0</div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);" id="savingsRecommendation"></div>
+            </div>
+
+            <div class="regime-toggle-container" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg-color); padding: 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                <button id="btnNewRegime" style="flex: 1; padding: 0.75rem; border: none; border-radius: var(--radius-md); background: var(--primary-color); color: white; font-weight: 600; cursor: pointer;">New Regime</button>
+                <button id="btnOldRegime" style="flex: 1; padding: 0.75rem; border: none; border-radius: var(--radius-md); background: transparent; color: var(--text-primary); font-weight: 600; cursor: pointer;">Old Regime</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Tax & Deductions Summary</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Annual Tax</div>
+                        <div class="text-2xl font-bold text-danger" id="annualTax">₹ 0</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Effective Tax Rate</div>
+                        <div class="text-2xl font-bold" id="effectiveTaxRate">0%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Monthly Tax</div>
+                        <div class="text-2xl font-bold" id="monthlyTax">₹ 0</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Monthly PF (Emp)</div>
+                        <div class="text-2xl font-bold" id="monthlyPf">₹ 0</div>
+                    </div>
+                </div>
+
+                <div class="charts-container" style="margin-top: 2rem;">
+                    <h4 style="margin-bottom: 1rem; text-align: center;">Salary Distribution</h4>
+                    <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 1rem;">
+                        <svg viewBox="0 0 32 32" style="width: 150px; height: 150px; border-radius: 50%; transform: rotate(-90deg);">
+                            <circle r="16" cx="16" cy="16" fill="var(--bg-color)" />
+                            <!-- In-Hand (Green) -->
+                            <circle id="pieInHand" r="16" cx="16" cy="16" fill="transparent" stroke="var(--success-color)" stroke-width="32" stroke-dasharray="100 0" />
+                            <!-- Tax (Red) -->
+                            <circle id="pieTax" r="16" cx="16" cy="16" fill="transparent" stroke="var(--danger-color)" stroke-width="32" stroke-dasharray="0 100" stroke-dashoffset="0" />
+                            <!-- PF (Blue) -->
+                            <circle id="piePf" r="16" cx="16" cy="16" fill="transparent" stroke="var(--primary-color)" stroke-width="32" stroke-dasharray="0 100" stroke-dashoffset="0" />
+                        </svg>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 1rem; font-size: 0.875rem;">
+                        <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="width: 10px; height: 10px; background: var(--success-color); display: inline-block; border-radius: 50%;"></span> In-Hand</div>
+                        <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="width: 10px; height: 10px; background: var(--danger-color); display: inline-block; border-radius: 50%;"></span> Tax</div>
+                        <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="width: 10px; height: 10px; background: var(--primary-color); display: inline-block; border-radius: 50%;"></span> PF</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                 <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Old vs New Regime Comparison</h3>
+                 <div class="bar-chart-container" style="display: flex; align-items: flex-end; justify-content: space-around; height: 150px; padding-top: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                     <div style="display: flex; flex-direction: column; align-items: center; width: 40%;">
+                         <div id="barOldTax" style="background: var(--danger-color); width: 40px; height: 0%; border-radius: 4px 4px 0 0; transition: height 0.3s;"></div>
+                         <div style="margin-top: 0.5rem; font-size: 0.875rem; font-weight: 500;">Old Tax</div>
+                         <div id="lblOldTax" style="font-size: 0.75rem; color: var(--text-secondary);">₹0</div>
+                     </div>
+                     <div style="display: flex; flex-direction: column; align-items: center; width: 40%;">
+                         <div id="barNewTax" style="background: var(--primary-color); width: 40px; height: 0%; border-radius: 4px 4px 0 0; transition: height 0.3s;"></div>
+                         <div style="margin-top: 0.5rem; font-size: 0.875rem; font-weight: 500;">New Tax</div>
+                         <div id="lblNewTax" style="font-size: 0.75rem; color: var(--text-secondary);">₹0</div>
+                     </div>
+                 </div>
+                 <div id="regimeDiffText" style="text-align: center; font-size: 0.875rem; font-weight: 500;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+            }
+        });
+    </script>
+    <script>
+// State & Core Values
+let isNewRegime = true;
+
+// DOM Elements - Inputs
+const ctcInput = document.getElementById('ctc');
+const basicInput = document.getElementById('basic');
+const hraInput = document.getElementById('hra');
+const allowancesInput = document.getElementById('allowances');
+const bonusInput = document.getElementById('bonus');
+const sec80cInput = document.getElementById('sec80c');
+const sec80dInput = document.getElementById('sec80d');
+const rentInput = document.getElementById('rent');
+const cityTypeInput = document.getElementById('cityType');
+const profTaxInput = document.getElementById('profTax');
+const ctcSlider = document.getElementById('ctcSlider');
+const ctcSliderVal = document.getElementById('ctcSliderVal');
+
+// Setup Negotiation Mode sync
+ctcSlider.addEventListener('input', (e) => {
+    ctcInput.value = e.target.value;
+    ctcSliderVal.textContent = formatCurrency(e.target.value);
+    calculateTax();
+});
+ctcInput.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value) || 0;
+    if(val >= 300000 && val <= 10000000) {
+        ctcSlider.value = val;
+        ctcSliderVal.textContent = formatCurrency(val);
+    }
+});
+
+// Initial calculation to set the default state
+window.addEventListener('DOMContentLoaded', () => {
+    // Check if we need to show surcharge disclaimer initially
+    calculateTax();
+});
+
+// Format currency
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+    }).format(amount);
+}
+
+// Rounding
+function roundTax(val) { return Math.round(val); }
+function roundMonthly(val) { return Math.round(val / 10) * 10; }
+
+function getInputs() {
+    const ctc = parseFloat(ctcInput.value) || 0;
+    const basic = parseFloat(basicInput.value) || (ctc * 0.5);
+    const hra = parseFloat(hraInput.value) || (basic * 0.4);
+    const allowances = parseFloat(allowancesInput.value) || 0;
+    const bonus = parseFloat(bonusInput.value) || 0;
+    const sec80c = Math.min(parseFloat(sec80cInput.value) || 0, 150000);
+    const sec80d = parseFloat(sec80dInput.value) || 0;
+    const rentMonthly = parseFloat(rentInput.value) || 0;
+    const isMetro = cityTypeInput.value === 'metro';
+    const profTaxMonthly = parseFloat(profTaxInput.value) || 0;
+
+    return { ctc, basic, hra, allowances, bonus, sec80c, sec80d, rentMonthly, isMetro, profTaxMonthly };
+}
+
+function calculateTax() {
+    const inputs = getInputs();
+    if (inputs.ctc <= 0) {
+        resetOutputs();
+        return;
+    }
+
+    // Step 1: Breakdown
+    const employerPF = inputs.basic * 0.12;
+    const grossSalary = inputs.ctc - employerPF;
+    const employeePF = inputs.basic * 0.12;
+    const profTaxAnnual = inputs.profTaxMonthly * 12;
+
+    // Standard Deduction
+    const stdDedOld = 50000;
+    const stdDedNew = 75000;
+
+    // HRA Exemption (Old Regime)
+    const rentAnnual = inputs.rentMonthly * 12;
+    const hraExemption = Math.min(
+        inputs.hra,
+        inputs.isMetro ? inputs.basic * 0.5 : inputs.basic * 0.4,
+        Math.max(0, rentAnnual - (0.1 * inputs.basic))
+    );
+
+    // Old Regime Taxable
+    let oldTaxable = grossSalary - stdDedOld - hraExemption - inputs.sec80c - inputs.sec80d - profTaxAnnual;
+    oldTaxable = Math.max(0, oldTaxable);
+
+    // New Regime Taxable
+    let newTaxable = grossSalary - stdDedNew;
+    newTaxable = Math.max(0, newTaxable);
+
+    // Calculate Taxes
+    const oldTax = calcOldRegimeTax(oldTaxable);
+    const newTax = calcNewRegimeTax(newTaxable);
+
+    // Add Cess
+    const oldTaxWithCess = applyCessAndSurcharge(oldTax, oldTaxable);
+    const newTaxWithCess = applyCessAndSurcharge(newTax, newTaxable);
+
+    updateUI({
+        grossSalary,
+        employeePF,
+        oldTax: oldTaxWithCess,
+        newTax: newTaxWithCess,
+        oldTaxable,
+        newTaxable
+    });
+}
+
+function calcOldRegimeTax(income) {
+    if (income <= 500000) return 0; // Rebate
+    let tax = 0;
+    if (income > 1000000) {
+        tax += (income - 1000000) * 0.3;
+        tax += 112500; // 500000*0.2 + 250000*0.05
+    } else if (income > 500000) {
+        tax += (income - 500000) * 0.2;
+        tax += 12500; // 250000*0.05
+    } else if (income > 250000) {
+        tax += (income - 250000) * 0.05;
+    }
+    return tax;
+}
+
+function calcNewRegimeTax(income) {
+    if (income <= 1200000) return 0; // Rebate limit in new regime (assuming 12L from prompt)
+    let tax = 0;
+    if (income > 2400000) { tax += (income - 2400000) * 0.3; income = 2400000; }
+    if (income > 2000000) { tax += (income - 2000000) * 0.25; income = 2000000; }
+    if (income > 1600000) { tax += (income - 1600000) * 0.2; income = 1600000; }
+    if (income > 1200000) { tax += (income - 1200000) * 0.15; income = 1200000; }
+    if (income > 800000) { tax += (income - 800000) * 0.1; income = 800000; }
+    if (income > 400000) { tax += (income - 400000) * 0.05; }
+    return tax;
+}
+
+function applyCessAndSurcharge(tax, income) {
+    if (tax === 0) return 0;
+    let surchargeRate = 0;
+    if (income > 50000000) surchargeRate = 0.37; // 5Cr+
+    else if (income > 20000000) surchargeRate = 0.25; // 2Cr+
+    else if (income > 10000000) surchargeRate = 0.15; // 1Cr+
+    else if (income > 5000000) surchargeRate = 0.1; // 50L+
+
+    let taxWithSurcharge = tax + (tax * surchargeRate);
+    let finalTax = taxWithSurcharge + (taxWithSurcharge * 0.04); // 4% Health & Ed Cess
+    return roundTax(finalTax);
+}
+
+// Expose calculateTax to window
+window.calculateTax = calculateTax;
+
+function updateUI(data) {
+    const { grossSalary, employeePF, oldTax, newTax, oldTaxable, newTaxable } = data;
+
+    // Determine which regime is better
+    const oldMonthlyInHand = roundMonthly((grossSalary - employeePF - oldTax) / 12);
+    const newMonthlyInHand = roundMonthly((grossSalary - employeePF - newTax) / 12);
+
+    const diff = Math.abs(oldTax - newTax);
+    let betterRegime = '';
+    let chosenTax = 0;
+    let chosenInHand = 0;
+
+    if (newTax <= oldTax) {
+        betterRegime = 'new';
+        chosenTax = newTax;
+        chosenInHand = newMonthlyInHand;
+        document.getElementById('bestRegimeBadge').textContent = 'New Regime is Better';
+        document.getElementById('bestRegimeBadge').style.background = 'var(--primary-color)';
+    } else {
+        betterRegime = 'old';
+        chosenTax = oldTax;
+        chosenInHand = oldMonthlyInHand;
+        document.getElementById('bestRegimeBadge').textContent = 'Old Regime is Better';
+        document.getElementById('bestRegimeBadge').style.background = 'var(--success-color)';
+    }
+
+    // Recommendation text
+    const savingsElem = document.getElementById('savingsRecommendation');
+    if (diff > 0) {
+        savingsElem.textContent = `Save ${formatCurrency(diff)} yearly by choosing ${betterRegime === 'new' ? 'New' : 'Old'} Regime.`;
+    } else {
+        savingsElem.textContent = "Both regimes result in the same tax.";
+    }
+
+    // Regime Toggle Override
+    if (isNewRegime) {
+        chosenTax = newTax;
+        chosenInHand = newMonthlyInHand;
+    } else {
+        chosenTax = oldTax;
+        chosenInHand = oldMonthlyInHand;
+    }
+
+    // Update Output Numbers
+    document.getElementById('monthlyInHand').textContent = formatCurrency(chosenInHand);
+    document.getElementById('annualTax').textContent = formatCurrency(chosenTax);
+    document.getElementById('monthlyTax').textContent = formatCurrency(roundMonthly(chosenTax / 12));
+    document.getElementById('monthlyPf').textContent = formatCurrency(roundMonthly(employeePF / 12));
+
+    const effectiveRate = grossSalary > 0 ? ((chosenTax / grossSalary) * 100).toFixed(1) : 0;
+    document.getElementById('effectiveTaxRate').textContent = `${effectiveRate}%`;
+
+    // Update Bar Chart
+    const maxTax = Math.max(oldTax, newTax, 1); // prevent div by zero
+    const oldHeight = (oldTax / maxTax) * 100;
+    const newHeight = (newTax / maxTax) * 100;
+
+    document.getElementById('barOldTax').style.height = `${oldHeight}%`;
+    document.getElementById('barNewTax').style.height = `${newHeight}%`;
+    document.getElementById('lblOldTax').textContent = formatCurrency(oldTax);
+    document.getElementById('lblNewTax').textContent = formatCurrency(newTax);
+
+    document.getElementById('regimeDiffText').textContent = `Difference: ${formatCurrency(diff)}`;
+
+    // Update Pie Chart
+    const annualInHand = chosenInHand * 12;
+    const total = annualInHand + chosenTax + employeePF;
+
+    if (total > 0) {
+        const inHandPct = (annualInHand / total) * 100;
+        const taxPct = (chosenTax / total) * 100;
+        const pfPct = (employeePF / total) * 100;
+
+        // SVG circle dasharray length is 100
+        const pieInHand = document.getElementById('pieInHand');
+        const pieTax = document.getElementById('pieTax');
+        const piePf = document.getElementById('piePf');
+
+        pieInHand.setAttribute('stroke-dasharray', `${inHandPct} 100`);
+
+        pieTax.setAttribute('stroke-dasharray', `${taxPct} 100`);
+        pieTax.setAttribute('stroke-dashoffset', `-${inHandPct}`);
+
+        piePf.setAttribute('stroke-dasharray', `${pfPct} 100`);
+        piePf.setAttribute('stroke-dashoffset', `-${inHandPct + taxPct}`);
+    }
+}
+
+function resetOutputs() {
+    document.getElementById('monthlyInHand').textContent = '₹ 0';
+    document.getElementById('annualTax').textContent = '₹ 0';
+    document.getElementById('monthlyTax').textContent = '₹ 0';
+    document.getElementById('monthlyPf').textContent = '₹ 0';
+    document.getElementById('effectiveTaxRate').textContent = '0%';
+    document.getElementById('barOldTax').style.height = '0%';
+    document.getElementById('barNewTax').style.height = '0%';
+    document.getElementById('lblOldTax').textContent = '₹ 0';
+    document.getElementById('lblNewTax').textContent = '₹ 0';
+    document.getElementById('savingsRecommendation').textContent = '';
+    document.getElementById('regimeDiffText').textContent = '';
+
+    document.getElementById('pieInHand').setAttribute('stroke-dasharray', '0 100');
+    document.getElementById('pieTax').setAttribute('stroke-dasharray', '0 100');
+    document.getElementById('piePf').setAttribute('stroke-dasharray', '0 100');
+}
+
+// Attach event listeners to all inputs
+const inputs = [ctcInput, basicInput, hraInput, allowancesInput, bonusInput, sec80cInput, sec80dInput, rentInput, cityTypeInput, profTaxInput];
+inputs.forEach(input => {
+    input.addEventListener('input', calculateTax);
+});
+
+// Regime Toggle Buttons
+const btnNewRegime = document.getElementById('btnNewRegime');
+const btnOldRegime = document.getElementById('btnOldRegime');
+
+btnNewRegime.addEventListener('click', () => {
+    isNewRegime = true;
+    btnNewRegime.style.background = 'var(--primary-color)';
+    btnNewRegime.style.color = 'white';
+    btnOldRegime.style.background = 'transparent';
+    btnOldRegime.style.color = 'var(--text-primary)';
+    calculateTax();
+});
+
+btnOldRegime.addEventListener('click', () => {
+    isNewRegime = false;
+    btnOldRegime.style.background = 'var(--primary-color)';
+    btnOldRegime.style.color = 'white';
+    btnNewRegime.style.background = 'transparent';
+    btnNewRegime.style.color = 'var(--text-primary)';
+    calculateTax();
+});
+
+
+</script>
+</body>
+</html>
